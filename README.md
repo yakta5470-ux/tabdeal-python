@@ -65,6 +65,16 @@ order = client.new_order(
 print(order)
 ```
 
+To export the last eight months of futures trades to CSV, open
+`examples/future_trade_history.py` and set `API_KEY` and `API_SECRET` near the
+top of the file. Then run the file with Python. By default, it fetches every
+currently trading futures symbol and saves `tabdeal_futures_trades.csv` beside
+the script.
+
+The active symbol list is fetched from Tabdeal when the script runs. To fetch
+one symbol instead, set `ALL_ACTIVE_SYMBOLS = False` and edit `SYMBOL`. The API
+key must have futures read/trade-history permission.
+
 Special Margin websocket helpers:
 ```python
 from tabdeal.websocket_client import (
