@@ -65,6 +65,18 @@ order = client.new_order(
 print(order)
 ```
 
+To export the last eight months of futures trades for a symbol to CSV:
+
+```bash
+export TABDEAL_API_KEY="<api_key>"
+export TABDEAL_API_SECRET="<api_secret>"
+python examples/future_trade_history.py BTCUSDT --output trades.csv
+```
+
+The script accepts `--months` to change the calendar-month range. The API key
+must have futures read/trade-history permission. Run it once per symbol; the
+API does not provide an all-symbol user-trades request.
+
 Special Margin websocket helpers:
 ```python
 from tabdeal.websocket_client import (
