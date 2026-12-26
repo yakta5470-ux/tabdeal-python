@@ -8,12 +8,11 @@ from datetime import datetime, timezone
 from tabdeal.future import Future
 
 
-API_KEY = "PASTE_YOUR_API_KEY_HERE"
-API_SECRET = "PASTE_YOUR_API_SECRET_HERE"
+API_KEY = os.environ.get("TABDEAL_API_KEY")
+API_SECRET = os.environ.get("TABDEAL_API_SECRET")
 
 MONTHS = 8
-ALL_ACTIVE_SYMBOLS = True
-SYMBOL = "BTCUSDT"
+SYMBOLS = os.environ.get("TABDEAL_SYMBOLS", "")
 OUTPUT_FILE = "tabdeal_futures_trades.csv"
 
 DEFAULT_LIMIT = 1000
@@ -111,6 +110,13 @@ def get_active_symbols(client):
     return symbols
 
 
+def get_symbols(client):
+    symbols = sorted(
+        {symbol.strip().upper() for symbol in SYMBOLS.split(",") if symbol.strip()}
+    )
+    return symbols or get_active_symbols(client)
+
+
 def write_csv(trades, output_path):
     fieldnames = set(EMPTY_CSV_FIELDS)
     for trade in trades:
@@ -126,10 +132,10 @@ def write_csv(trades, output_path):
 
 
 def main():
-    if not API_KEY or API_KEY == "PASTE_YOUR_API_KEY_HERE":
-        raise ValueError("Enter your Tabdeal API key in the API_KEY setting")
-    if not API_SECRET or API_SECRET == "PASTE_YOUR_API_SECRET_HERE":
-        raise ValueError("Enter your Tabdeal API secret in the API_SECRET setting")
+    if not API_KEY or not API_SECRET:
+        raise ValueError(
+            "Set TABDEAL_API_KEY and TABDEAL_API_SECRET environment variables"
+        )
     if MONTHS < 1:
         raise ValueError("MONTHS must be a positive integer")
 
@@ -139,11 +145,7 @@ def main():
     end_ms = int(end.timestamp() * 1000)
 
     client = Future(api_key=API_KEY, api_secret=API_SECRET)
-    symbols = (
-        get_active_symbols(client)
-        if ALL_ACTIVE_SYMBOLS
-        else [SYMBOL.upper()]
-    )
+    symbols = get_symbols(client)
     trades = []
     for index, symbol in enumerate(symbols, start=1):
         print("Fetching {} ({}/{})".format(symbol, index, len(symbols)))
